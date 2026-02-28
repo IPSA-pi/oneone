@@ -51,7 +51,7 @@ export default function ZenPage() {
       <main className="flex min-h-screen flex-col items-center justify-center p-4 gap-8">
         <div className="text-center space-y-2">
           <h1 className="text-4xl font-black">Zen</h1>
-          <p className="text-muted-foreground">Reach 50% accuracy to win.</p>
+          <p className="text-muted-foreground">Reach 50% accuracy after 50 strokes to win.</p>
           <p className="text-muted-foreground text-sm">
             Top score goes to the fastest run with the fewest button presses.
           </p>
@@ -66,16 +66,18 @@ export default function ZenPage() {
     )
   }
 
-  // Playing — show how many more correct answers are needed to win.
-  // During play, correct < wrong always (otherwise the win would have triggered).
-  const needMore = state.wrong - state.correct
+  // Playing — show progress toward the win condition.
+  const totalStrokes = state.correct + state.wrong
+  const needValue = totalStrokes < 50
+    ? `${50 - totalStrokes} strokes`
+    : `${state.wrong - state.correct} more ✓`
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4 gap-8">
       <StatsBar items={[
         { label: 'Time', value: formatElapsed(state.elapsedMs) },
         { label: 'Accuracy', value: `${state.accuracy.toFixed(1)}%` },
-        { label: 'Need', value: `${needMore} more ✓` },
+        { label: 'Need', value: needValue },
       ]} />
 
       <BinaryDisplay value={state.currentNumber} displayState={state.displayState} />

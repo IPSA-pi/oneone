@@ -75,8 +75,9 @@ export function useZenGame() {
       const newStreak = isCorrect ? s.currentStreak + 1 : 0
       const displayState: DisplayState = isCorrect ? 'correct' : 'wrong'
 
-      // Win: correct >= wrong (accuracy >= 50%)
-      const hasWon = newCorrect >= newWrong && newCorrect > 0
+      // Win: accuracy >= 50% after at least 50 total strokes
+      const totalStrokes = newCorrect + newWrong
+      const hasWon = totalStrokes >= 50 && newCorrect >= newWrong
 
       return {
         ...s,
