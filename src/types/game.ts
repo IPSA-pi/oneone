@@ -20,7 +20,7 @@ export interface BlitzState {
 }
 
 // Zen
-export type ZenPhase = 'idle' | 'playing' | 'paused' | 'finished'
+export type ZenPhase = 'idle' | 'playing' | 'won'
 
 export interface ZenState {
   phase: ZenPhase
@@ -28,7 +28,7 @@ export interface ZenState {
   wrong: number
   currentStreak: number
   bestStreak: number
-  elapsedMs: number
+  elapsedMs: number   // snapshotted at win moment
   accuracy: number
   currentNumber: Binary
   displayState: DisplayState
@@ -49,14 +49,19 @@ export interface ExpertState {
 
 // Score submission
 export interface ScorePayload {
-  mode: 'blitz' | 'expert'
+  mode: 'blitz' | 'expert' | 'zen'
   correct_answers: number
   accuracy: number
+  // Blitz
   blitz_score?: number
   peak_combo?: number
   perfect_run?: boolean
+  // Expert
   expert_stars?: number
   avg_reaction_ms?: number
+  // Zen
+  zen_time_ms?: number
+  zen_total_presses?: number
 }
 
 // Profile
@@ -78,5 +83,7 @@ export interface LeaderboardRow {
   perfect_run?: boolean
   expert_stars?: number
   avg_reaction_ms?: number
+  zen_time_ms?: number
+  zen_total_presses?: number
   created_at: string
 }

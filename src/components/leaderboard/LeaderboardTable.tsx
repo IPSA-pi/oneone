@@ -7,19 +7,28 @@ import type { LeaderboardRow } from '@/types/game'
 interface LeaderboardTableProps {
   blitzRows: LeaderboardRow[]
   expertRows: LeaderboardRow[]
+  zenRows: LeaderboardRow[]
 }
 
-type Tab = 'blitz' | 'expert'
+type Tab = 'blitz' | 'expert' | 'zen'
 
-export function LeaderboardTable({ blitzRows, expertRows }: LeaderboardTableProps) {
+function formatWinTime(ms: number): string {
+  if (ms < 60000) return (ms / 1000).toFixed(2) + 's'
+  const m = Math.floor(ms / 60000)
+  const s = ((ms % 60000) / 1000).toFixed(1)
+  return `${m}m ${s}s`
+}
+
+export function LeaderboardTable({ blitzRows, expertRows, zenRows }: LeaderboardTableProps) {
   const [tab, setTab] = useState<Tab>('blitz')
-  const rows = tab === 'blitz' ? blitzRows : expertRows
+
+  const rows = tab === 'blitz' ? blitzRows : tab === 'expert' ? expertRows : zenRows
 
   return (
     <div className="w-full max-w-lg space-y-4">
       {/* Tabs */}
       <div className="flex gap-2">
-        {(['blitz', 'expert'] as Tab[]).map(t => (
+        {(['blitz', 'zen', 'expert'] as Tab[]).map(t => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -44,15 +53,22 @@ export function LeaderboardTable({ blitzRows, expertRows }: LeaderboardTableProp
               <tr>
                 <th className="text-left px-4 py-2 font-medium text-muted-foreground">#</th>
                 <th className="text-left px-4 py-2 font-medium text-muted-foreground">Player</th>
-                {tab === 'blitz' ? (
+                {tab === 'blitz' && (
                   <>
                     <th className="text-right px-4 py-2 font-medium text-muted-foreground">Score</th>
                     <th className="text-right px-4 py-2 font-medium text-muted-foreground">Combo</th>
                   </>
-                ) : (
+                )}
+                {tab === 'expert' && (
                   <>
                     <th className="text-right px-4 py-2 font-medium text-muted-foreground">Stars</th>
                     <th className="text-right px-4 py-2 font-medium text-muted-foreground">Avg ms</th>
+                  </>
+                )}
+                {tab === 'zen' && (
+                  <>
+                    <th className="text-right px-4 py-2 font-medium text-muted-foreground">Time</th>
+                    <th className="text-right px-4 py-2 font-medium text-muted-foreground">Presses</th>
                   </>
                 )}
               </tr>
@@ -67,18 +83,29 @@ export function LeaderboardTable({ blitzRows, expertRows }: LeaderboardTableProp
                       <Badge className="ml-2 text-xs bg-yellow-500 text-yellow-950">Perfect</Badge>
                     )}
                   </td>
-                  {tab === 'blitz' ? (
+                  {tab === 'blitz' && (
                     <>
                       <td className="px-4 py-3 text-right font-bold">{row.blitz_score ?? '—'}</td>
                       <td className="px-4 py-3 text-right">×{row.peak_combo ?? 0}</td>
                     </>
-                  ) : (
+                  )}
+                  {tab === 'expert' && (
                     <>
                       <td className="px-4 py-3 text-right font-bold">
                         {row.expert_stars != null ? row.expert_stars.toFixed(1) + ' ★' : '—'}
                       </td>
                       <td className="px-4 py-3 text-right">
                         {row.avg_reaction_ms != null ? Math.round(row.avg_reaction_ms) + 'ms' : '—'}
+                      </td>
+                    </>
+                  )}
+                  {tab === 'zen' && (
+                    <>
+                      <td className="px-4 py-3 text-right font-bold">
+                        {row.zen_time_ms != null ? formatWinTime(row.zen_time_ms) : '—'}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        {row.zen_total_presses ?? '—'}
                       </td>
                     </>
                   )}

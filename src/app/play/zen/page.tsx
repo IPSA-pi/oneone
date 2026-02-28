@@ -1,27 +1,47 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { BinaryDisplay } from '@/components/game/BinaryDisplay'
 import { GameButtons } from '@/components/game/GameButtons'
 import { StatsBar } from '@/components/game/StatsBar'
-import { ZenSummaryScreen } from '@/components/screens/ZenSummaryScreen'
+import { ZenWinScreen } from '@/components/screens/ZenSummaryScreen'
+import { UsernameModal } from '@/components/auth/UsernameModal'
 import { useZenGame } from '@/hooks/useZenGame'
 
 function formatElapsed(ms: number): string {
-  const totalSeconds = Math.floor(ms / 1000)
-  const m = Math.floor(totalSeconds / 60)
-  const s = totalSeconds % 60
-  return m > 0 ? `${m}m ${s}s` : `${s}s`
+  if (ms < 60000) return (ms / 1000).toFixed(1) + 's'
+  const m = Math.floor(ms / 60000)
+  const s = ((ms % 60000) / 1000).toFixed(0)
+  return `${m}m ${s}s`
 }
 
 export default function ZenPage() {
-  const { state, start, pause, resume, finish, reset, press } = useZenGame()
+  const { state, start, reset, press } = useZenGame()
+  const [showModal, setShowModal] = useState(false)
 
-  if (state.phase === 'finished') {
+  if (state.phase === 'won') {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center p-4">
-        <ZenSummaryScreen state={state} onPlayAgain={reset} />
+      <main className="flex min-h-screen flex-col items-center justify-center p-4 gap-6">
+        <ZenWinScreen
+          state={state}
+          onSaveScore={() => setShowModal(true)}
+          onPlayAgain={reset}
+        />
+        {showModal && (
+          <UsernameModal
+            scorePayload={{
+              mode: 'zen',
+              correct_answers: state.correct,
+              accuracy: state.accuracy,
+              zen_time_ms: state.elapsedMs,
+              zen_total_presses: state.correct + state.wrong,
+            }}
+            onClose={() => setShowModal(false)}
+            onSaved={() => { setShowModal(false); reset() }}
+          />
+        )}
       </main>
     )
   }
@@ -31,8 +51,10 @@ export default function ZenPage() {
       <main className="flex min-h-screen flex-col items-center justify-center p-4 gap-8">
         <div className="text-center space-y-2">
           <h1 className="text-4xl font-black">Zen</h1>
-          <p className="text-muted-foreground">No timer. No pressure. Play until you're done.</p>
-          <p className="text-muted-foreground text-sm">No score saved — just pure practice.</p>
+          <p className="text-muted-foreground">Reach 50% accuracy to win.</p>
+          <p className="text-muted-foreground text-sm">
+            Top score goes to the fastest run with the fewest button presses.
+          </p>
         </div>
         <Button size="lg" className="text-xl px-10 py-6" onClick={start}>
           Start
@@ -44,38 +66,27 @@ export default function ZenPage() {
     )
   }
 
-  const isPaused = state.phase === 'paused'
+  // Playing — show how many more correct answers are needed to win.
+  // During play, correct < wrong always (otherwise the win would have triggered).
+  const needMore = state.wrong - state.correct
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4 gap-8">
       <StatsBar items={[
         { label: 'Time', value: formatElapsed(state.elapsedMs) },
-        { label: 'Streak', value: state.currentStreak },
-        { label: 'Best', value: state.bestStreak },
         { label: 'Accuracy', value: `${state.accuracy.toFixed(1)}%` },
+        { label: 'Need', value: `${needMore} more ✓` },
       ]} />
 
-      {isPaused ? (
-        <div className="text-4xl font-black text-muted-foreground">Paused</div>
-      ) : (
-        <BinaryDisplay value={state.currentNumber} displayState={state.displayState} />
-      )}
+      <BinaryDisplay value={state.currentNumber} displayState={state.displayState} />
 
-      <GameButtons onPress={press} disabled={isPaused} />
+      <GameButtons onPress={press} />
 
       <StatsBar items={[
         { label: '✓', value: state.correct },
         { label: '✗', value: state.wrong },
+        { label: 'Streak', value: state.currentStreak },
       ]} />
-
-      <div className="flex gap-3">
-        {isPaused ? (
-          <Button variant="outline" onClick={resume}>Resume</Button>
-        ) : (
-          <Button variant="outline" onClick={pause}>Pause</Button>
-        )}
-        <Button variant="destructive" onClick={finish}>Done</Button>
-      </div>
     </main>
   )
 }

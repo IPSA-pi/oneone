@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
 
   const payload: ScorePayload = await request.json()
 
-  if (!['blitz', 'expert'].includes(payload.mode)) {
+  if (!['blitz', 'expert', 'zen'].includes(payload.mode)) {
     return NextResponse.json({ error: 'Invalid mode' }, { status: 400 })
   }
 
@@ -27,6 +27,8 @@ export async function POST(request: NextRequest) {
     perfect_run: payload.perfect_run ?? null,
     expert_stars: payload.expert_stars ?? null,
     avg_reaction_ms: payload.avg_reaction_ms ?? null,
+    zen_time_ms: payload.zen_time_ms ?? null,
+    zen_total_presses: payload.zen_total_presses ?? null,
   })
 
   if (error) {

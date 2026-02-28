@@ -17,9 +17,9 @@ const modes = [
   {
     slug: 'zen',
     title: 'Zen',
-    description: 'No timer. No pressure. Play until you\'re done. Pure practice.',
+    description: 'Reach 50% accuracy to win. Fastest time with fewest presses takes the top spot.',
     accent: 'border-green-500',
-    badge: '🌿',
+    badge: '☯',
   },
   {
     slug: 'expert',
